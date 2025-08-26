@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>AstraPay Transfer — Transfert d’argent (Démo)</title>
+  <meta name="description" content="AstraPay Transfer — Démo : transferts internationaux rapides, taux compétitifs, simulateur de frais en temps réel. Design noir + bleu nuit, glass UI, parallaxe.">
+  <meta name="theme-color" content="#0A0B0F"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0A0B0F;            /* fond noir profond */
+      --panel:#0F121A;         /* carte sombre */
+      --panel-2:#0C0F15;
+      --ink:#ECF1FB;           /* texte clair */
+      --muted:#9DA7BD;
+      --line:#1E2432;
+      --accent:#3A86FF;        /* bleu nuit lumineux */
+      --accent-2:#7BB0FF;
+      --glass:rgba(255,255,255,.06);
+      --glass-b:rgba(255,255,255,.12);
+      --shadow:0 18px 60px rgba(0,0,0,.45);
+      --radius:16px;
+      --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--ink);
+      background:
+        radial-gradient(900px 600px at -10% -10%, rgba(58,134,255,.10), transparent 60%),
+        radial-gradient(800px 500px at 120% -20%, rgba(123,176,255,.10), transparent 60%),
+        var(--bg);
+      font-family:Outfit,system-ui,-apple-system,Segoe UI,Inter,Roboto,"Noto Sans",sans-serif;
+      line-height:1.7; overflow-x:hidden;
+    }
+    img{max-width:100%;height:auto;display:block}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:var(--maxw);margin:auto;padding-inline:24px}
+
+    /* ===== Header ===== */
+    header{position:sticky;top:0;z-index:70;background:#0B0D13;border-bottom:1px solid var(--line)}
+    .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo-mark{width:26px;height:26px;border-radius:10px;background:
+      conic-gradient(from 220deg, #1b2233, var(--accent) 20%, #1b2233 60%, var(--accent) 80%, #1b2233)}
+    .logo{font-weight:800;letter-spacing:.3px}
+    nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+    nav a{font-weight:800;position:relative}
+    nav a:after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+    nav a:hover:after{width:100%}
+    .actions{display:flex;align-items:center;gap:10px}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:.75rem 1.1rem;border-radius:12px;border:1px solid var(--glass-b);background:linear-gradient(180deg, var(--glass), rgba(255,255,255,.02));color:var(--ink);font-weight:800;backdrop-filter:blur(6px);cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:#071224}
+    .icon-btn{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--glass-b);border-radius:12px;background:rgba(255,255,255,.06);font-weight:900}
+
+    /* Menu mobile opaque */
+    .hamburger{display:none;flex-direction:column;gap:4px;border:0;background:#0D1119;color:#fff;border-radius:10px;padding:10px}
+    .hamburger span{width:24px;height:2px;background:#fff}
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:.25s;z-index:69}
+    .backdrop.show{opacity:1;visibility:visible}
+    .drawer{position:fixed;top:0;right:0;height:100%;width:min(84vw,380px);transform:translateX(100%);transition:.3s;z-index:70;
+      background:#0E1118;border-left:1px solid var(--line);display:flex;flex-direction:column}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+    .drawer-close{border:0;background:var(--accent);color:#071224;padding:.55rem 1rem;border-radius:10px;font-weight:900}
+    .drawer-body a{display:block;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800}
+
+    /* ===== Hero ===== */
+    .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+    .hero .container{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;min-height:76vh;padding-block:86px}
+    h1{font-weight:800;letter-spacing:.2px;font-size:clamp(34px,5vw,64px);line-height:1.06;margin:0 0 10px}
+    .lead{color:var(--muted);max-width:60ch}
+    .hero-visual{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#0E121A}
+    .hero-visual img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+    .orb1,.orb2{position:absolute;border-radius:50%;filter:blur(18px);pointer-events:none}
+    .orb1{right:-60px;bottom:-60px;width:320px;height:320px;background:radial-gradient(closest-side, rgba(58,134,255,.28), transparent 70%)}
+    .orb2{left:-80px;top:-80px;width:380px;height:380px;background:radial-gradient(closest-side, rgba(255,255,255,.10), transparent 70%)}
+
+    section{padding-block:88px}
+    .title{font-size:30px;margin:0 0 10px}
+    .sub{color:#aab1c2;margin:0 0 26px}
+    .card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));backdrop-filter:blur(6px);box-shadow:var(--shadow);padding:18px}
+
+    /* Étapes */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .step{padding:20px;border:1px dashed var(--line);border-radius:16px;background:rgba(255,255,255,.02)}
+    .step .num{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071224;font-weight:900}
+
+    /* Simulateur */
+    .simu{display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .input{border:1px solid var(--glass-b);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);padding:.8rem 1rem}
+    .muted{color:var(--muted)}
+    .result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .pill{display:inline-block;padding:.35rem .7rem;border:1px solid var(--glass-b);border-radius:999px;background:rgba(255,255,255,.05);font-weight:800;font-size:12px}
+
+    /* Pays */
+    .countries{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .country{padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:center}
+    .country strong{display:block}
+
+    /* Témoignages */
+    .testi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .quote{padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+    .stars{color:var(--accent)}
+
+    /* FAQ */
+    .faq{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    details{border:1px solid var(--line);border-radius:14px;background:#0E1118;color:var(--ink);padding:12px}
+    summary{font-weight:800;cursor:pointer}
+
+    /* Footer */
+    footer{padding:50px 0;border-top:1px solid var(--line);background:#0D0F15;color:#b9bfd0}
+    .foot{max-width:var(--maxw);margin:auto;text-align:center;padding-inline:24px}
+    .foot a{color:#a6c7ff;text-decoration:underline}
+
+    /* To top */
+    .to-top{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:999px;border:1px solid var(--glass-b);
+      background:linear-gradient(180deg,var(--glass),rgba(255,255,255,.02));backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:0;visibility:hidden;transition:.25s;z-index:85}
+    .to-top.show{opacity:1;visibility:visible}
+
+    /* Popup crédit */
+    .popup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.70);opacity:0;visibility:hidden;transition:.3s;z-index:95}
+    .popup.show{opacity:1;visibility:visible}
+    .popup-content{background:#0F121A;border:1px solid var(--line);border-radius:20px;max-width:480px;width:92%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
+
+    /* Responsive */
+    @media (max-width:1000px){.steps{grid-template-columns:1fr 1fr}.countries{grid-template-columns:repeat(3,1fr)}.simu{grid-template-columns:1fr}}
+    @media (max-width:760px){.hero .container{grid-template-columns:1fr}.testi{grid-template-columns:1fr}.faq{grid-template-columns:1fr}.countries{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){nav{display:none}.hamburger{display:flex}}
+    @media (max-width:480px){.countries{grid-template-columns:1fr}.btn{padding:.6rem .9rem;border-radius:10px;font-size:14px}}
+  </style>
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo-mark"></div>
+        <div class="logo">AstraPay Transfer</div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#how" data-i18n="nav.how">Comment ça marche</a></li>
+          <li><a href="#simu" data-i18n="nav.sim">Simulateur</a></li>
+          <li><a href="#countries" data-i18n="nav.countries">Pays</a></li>
+          <li><a href="#pricing" data-i18n="nav.pricing">Tarifs</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+          <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="actions">
+        <button class="btn" id="lang">FR / EN</button>
+        <a class="btn primary" href="https://wa.me/22952964028" target="_blank" rel="noopener" data-i18n="nav.cta">Envoyer maintenant</a>
+        <button class="hamburger" id="burger" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <!-- Drawer mobile -->
+    <div class="backdrop" id="backdrop"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head"><strong>Menu</strong><button class="drawer-close" id="drawerClose">Fermer ✕</button></div>
+      <div class="drawer-body">
+        <a href="#how">Comment ça marche</a>
+        <a href="#simu">Simulateur</a>
+        <a href="#countries">Pays</a>
+        <a href="#pricing">Tarifs</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </aside>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div>
+        <h1 data-i18n="hero.title">Envoyez de l’argent. Rapide. Sécurisé. Transparent.</h1>
+        <p class="lead" data-i18n="hero.lead">Transferts internationaux en quelques minutes, taux FX compétitifs et suivi en temps réel. Une expérience premium pensée pour la confiance.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <a class="btn primary" href="#simu" data-i18n="hero.cta1">Simuler un envoi</a>
+          <a class="btn" href="#how" data-i18n="hero.cta2">Voir comment ça marche</a>
+        </div>
+        <div style="margin-top:14px"><span class="pill">Conformité KYC/AML</span> <span class="pill">Chiffrement bout-à-bout</span> <span class="pill">Support 7j/7</span></div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://picsum.photos/seed/astrapay-hero/1200/900" alt="Dashboard de transfert AstraPay">
+        <div class="orb1" aria-hidden="true"></div>
+        <div class="orb2" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Étapes ===== -->
+  <section id="how" class="container">
+    <h2 class="title" data-i18n="how.title">Comment ça marche</h2>
+    <p class="sub" data-i18n="how.lead">Trois étapes simples pour envoyer à vos proches ou partenaires.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3 data-i18n="how.s1">Créez votre transfert</h3>
+        <p class="muted" data-i18n="how.s1d">Choisissez le pays, le montant et le mode de réception.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3 data-i18n="how.s2">Vérifiez les frais en direct</h3>
+        <p class="muted" data-i18n="how.s2d">Notre simulateur calcule exactement ce que le bénéficiaire reçoit.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3 data-i18n="how.s3">Payez et suivez</h3>
+        <p class="muted" data-i18n="how.s3d">Paiement sécurisé. Notifications jusqu’à la réception.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Simulateur ===== -->
+  <section id="simu" class="container">
+    <h2 class="title" data-i18n="sim.title">Simulateur de frais</h2>
+    <p class="sub" data-i18n="sim.lead">Transparence totale : estimez frais, taux de change et montant reçu.</p>
+    <div class="simu">
+      <div class="card">
+        <div class="field">
+          <label for="amount">Montant à envoyer (EUR)</label>
+          <input class="input" id="amount" type="number" min="1" step="1" value="200" />
+        </div>
+        <div class="field">
+          <label for="country">Pays de destination</label>
+          <select class="input" id="country">
+            <option value="bj" data-fee="1.9" data-rate="655.957">Bénin (XOF)</option>
+            <option value="ci" data-fee="1.9" data-rate="655.957">Côte d’Ivoire (XOF)</option>
+            <option value="ng" data-fee="2.2" data-rate="1600">Nigeria (NGN)</option>
+            <option value="fr" data-fee="1.2" data-rate="1">France (EUR)</option>
+            <option value="us" data-fee="1.6" data-rate="1.09">États-Unis (USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="method">Mode de réception</label>
+          <select class="input" id="method">
+            <option value="wallet" data-extra="0">Portefeuille mobile (0€)</option>
+            <option value="bank" data-extra="2">Virement bancaire (+2€)</option>
+            <option value="cash" data-extra="3">Retrait cash (+3€)</option>
+          </select>
+        </div>
+        <div class="field">
+          <button class="btn primary" id="calc">Calculer</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Résultat</h3>
+        <div class="result">
+          <div><div class="muted">Frais</div><div id="fee">—</div></div>
+          <div><div class="muted">Taux</div><div id="rate">—</div></div>
+          <div><div class="muted">Montant débité</div><div id="debit">—</div></div>
+          <div><div class="muted">Montant reçu</div><div id="received">—</div></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn" id="shareWa" target="_blank" rel="noopener">Partager sur WhatsApp</a>
+          <a class="btn primary" href="https://wa.me/22952964028?text=Je%20veux%20envoyer%20de%20l%27argent%20avec%20AstraPay" target="_blank" rel="noopener">Envoyer maintenant</a>
+        </div>
+        <p class="muted" style="margin-top:10px">Taux indicatifs (démo). Frais variables selon partenaires.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pays ===== -->
+  <section id="countries" class="container">
+    <h2 class="title" data-i18n="cty.title">Pays desservis</h2>
+    <p class="sub" data-i18n="cty.lead">Une couverture qui grandit chaque mois.</p>
+    <div class="countries">
+      <div class="country"><strong>🇧🇯 Bénin</strong><span class="muted">XOF</span></div>
+      <div class="country"><strong>🇨🇮 Côte d’Ivoire</strong><span class="muted">XOF</span></div>
+      <div class="country"><strong>🇳🇬 Nigeria</strong><span class="muted">NGN</span></div>
+      <div class="country"><strong>🇸🇳 Sénégal</strong><span class="muted">XOF</span></div>
+      <div class="country"><strong>🇬🇭 Ghana</strong><span class="muted">GHS</span></div>
+      <div class="country"><strong>🇫🇷 France</strong><span class="muted">EUR</span></div>
+      <div class="country"><strong>🇺🇸 USA</strong><span class="muted">USD</span></div>
+      <div class="country"><strong>🇬🇧 UK</strong><span class="muted">GBP</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Tarifs ===== -->
+  <section id="pricing" class="container">
+    <h2 class="title" data-i18n="price.title">Tarification claire</h2>
+    <p class="sub" data-i18n="price.lead">Pas de frais cachés, jamais.</p>
+    <div class="steps">
+      <div class="card">
+        <h3>Standard</h3>
+        <p class="muted">Frais à partir de <strong>1.2%</strong></p>
+        <a class="btn primary" href="https://wa.me/22952964028?text=AstraPay%20Standard" target="_blank" rel="noopener">Choisir</a>
+      </div>
+      <div class="card" style="outline:2px solid rgba(58,134,255,.35)">
+        <h3>Express</h3>
+        <p class="muted">Crédit en minutes — <strong>+0.5%</strong></p>
+        <a class="btn primary" href="https://wa.me/22952964028?text=AstraPay%20Express" target="_blank" rel="noopener">Choisir</a>
+      </div>
+      <div class="card">
+        <h3>Business</h3>
+        <p class="muted">Volumes élevés, API, conditions sur mesure</p>
+        <a class="btn primary" href="https://wa.me/22952964028?text=AstraPay%20Business" target="_blank" rel="noopener">Parler à un expert</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Témoignages ===== -->
+  <section class="container">
+    <h2 class="title" data-i18n="testi.title">Ils nous font confiance</h2>
+    <p class="sub" data-i18n="testi.lead">Des milliers d’envois réalisés en toute sérénité.</p>
+    <div class="testi">
+      <div class="quote"><div class="stars">★★★★★</div><p>Transfert reçu en 10 minutes à Cotonou. Service client réactif !</p><p class="muted">— Clara</p></div>
+      <div class="quote"><div class="stars">★★★★★</div><p>Simulateur super clair. Les frais annoncés = les frais payés.</p><p class="muted">— Malik</p></div>
+      <div class="quote"><div class="stars">★★★★★</div><p>Nous utilisons l’offre Business pour payer nos fournisseurs. Nickel.</p><p class="muted">— Sofia</p></div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section id="faq" class="container">
+    <h2 class="title" data-i18n="faq.title">FAQ</h2>
+    <p class="sub" data-i18n="faq.lead">Vos questions fréquentes.</p>
+    <div class="faq">
+      <details><summary>Quels documents pour l’identité ?</summary><p>Pièce officielle (CNI/passeport) et selfie de vérification (démo).</p></details>
+      <details><summary>Quels moyens de paiement ?</summary><p>Carte, virement SEPA, mobile money selon pays (démo).</p></details>
+      <details><summary>Combien de temps pour recevoir ?</summary><p>De quelques minutes à 24h selon le pays et le mode de réception.</p></details>
+      <details><summary>Y a-t-il un plafond ?</summary><p>Oui, des limites dynamiques existent selon votre profil (démo).</p></details>
+    </div>
+  </section>
+
+  <!-- ===== CTA Contact ===== -->
+  <section id="contact" class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0" data-i18n="cta.title">Besoin d’aide pour un transfert ?</h3>
+        <p class="muted" data-i18n="cta.lead">Un expert vous répond en direct sur WhatsApp.</p>
+      </div>
+      <a class="btn primary" href="https://wa.me/22952964028" target="_blank" rel="noopener" data-i18n="cta.btn">Parler à un expert</a>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <div class="foot" role="contentinfo">
+      <div>© <span id="year"></span> AstraPay Transfer — <span data-i18n="footer.rights">Tous droits réservés</span>.</div>
+      <div class="muted" data-i18n="footer.addr">Adresse fictive (démo). Support : L-S 09:00–18:00.</div>
+      <div class="muted">Site de démonstration créé par <strong>Martial HOSSOU</strong>, CEO de
+        <a href="https://facebook.com/creativeentreprise" target="_blank" rel="noopener"><strong>CREATIVE ENTREPRISE</strong></a>.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="to-top" id="toTop" aria-label="Retour en haut">↑</button>
+
+  <!-- Popup crédit -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>Créé par Martial HOSSOU</h3>
+      <p>Ce site a été conçu par Martial HOSSOU, CEO de CREATIVE ENTREPRISE.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+        <a class="btn primary" href="https://facebook.com/creativeentreprise" target="_blank" rel="noopener">En savoir plus</a>
+        <button class="btn" id="closePopup">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== i18n ===== */
+    const I18N={
+      fr:{'nav.how':'Comment ça marche','nav.sim':'Simulateur','nav.countries':'Pays','nav.pricing':'Tarifs','nav.faq':'FAQ','nav.contact':'Contact','nav.cta':'Envoyer maintenant',
+          'hero.title':'Envoyez de l’argent. Rapide. Sécurisé. Transparent.','hero.lead':'Transferts internationaux en quelques minutes, taux FX compétitifs et suivi en temps réel. Une expérience premium pensée pour la confiance.','hero.cta1':'Simuler un envoi','hero.cta2':'Voir comment ça marche',
+          'how.title':'Comment ça marche','how.lead':'Trois étapes simples pour envoyer à vos proches ou partenaires.','how.s1':'Créez votre transfert','how.s1d':'Choisissez le pays, le montant et le mode de réception.','how.s2':'Vérifiez les frais en direct','how.s2d':'Notre simulateur calcule exactement ce que le bénéficiaire reçoit.','how.s3':'Payez et suivez','how.s3d':'Paiement sécurisé. Notifications jusqu’à la réception.',
+          'sim.title':'Simulateur de frais','sim.lead':'Transparence totale : estimez frais, taux de change et montant reçu.',
+          'cty.title':'Pays desservis','cty.lead':'Une couverture qui grandit chaque mois.',
+          'price.title':'Tarification claire','price.lead':'Pas de frais cachés, jamais.',
+          'testi.title':'Ils nous font confiance','testi.lead':'Des milliers d’envois réalisés en toute sérénité.',
+          'faq.title':'FAQ','faq.lead':'Vos questions fréquentes.',
+          'cta.title':'Besoin d’aide pour un transfert ?','cta.lead':'Un expert vous répond en direct sur WhatsApp.','cta.btn':'Parler à un expert',
+          'footer.rights':'Tous droits réservés','footer.addr':'Adresse fictive (démo). Support : L-S 09:00–18:00.'},
+      en:{'nav.how':'How it works','nav.sim':'Simulator','nav.countries':'Countries','nav.pricing':'Pricing','nav.faq':'FAQ','nav.contact':'Contact','nav.cta':'Send now',
+          'hero.title':'Send money. Fast. Secure. Transparent.','hero.lead':'International transfers in minutes with competitive FX and live tracking. A premium experience built for trust.','hero.cta1':'Simulate a transfer','hero.cta2':'See how it works',
+          'how.title':'How it works','how.lead':'Three simple steps to send to loved ones or partners.','how.s1':'Create your transfer','how.s1d':'Choose country, amount and payout method.','how.s2':'Check live fees','how.s2d':'Our simulator shows exactly what the recipient gets.','how.s3':'Pay & track','how.s3d':'Secure payment. Notifications until received.',
+          'sim.title':'Fee simulator','sim.lead':'Full transparency: estimate fees, FX rate and received amount.',
+          'cty.title':'Supported countries','cty.lead':'Coverage expanding every month.',
+          'price.title':'Clear pricing','price.lead':'No hidden fees, ever.',
+          'testi.title':'Trusted by customers','testi.lead':'Thousands of transfers, zero hassle.',
+          'faq.title':'FAQ','faq.lead':'Frequently asked questions.',
+          'cta.title':'Need help with a transfer?','cta.lead':'An expert replies on WhatsApp.','cta.btn':'Talk to an expert',
+          'footer.rights':'All rights reserved','footer.addr':'Fictitious address (demo). Support: Mon–Sat 09:00–18:00.'}
+    };
+    function setLocale(loc){
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const k=el.getAttribute('data-i18n'); if(I18N[loc][k]) el.textContent=I18N[loc][k];
+      });
+      document.documentElement.lang=(loc==='fr')?'fr':'en';
+      localStorage.setItem('ASTRA_LANG',loc);
+    }
+    const langBtn=document.getElementById('lang');
+    const saved=localStorage.getItem('ASTRA_LANG')||(navigator.language?.startsWith('fr')?'fr':'en');
+    setLocale(saved);
+    langBtn.addEventListener('click',()=>setLocale(localStorage.getItem('ASTRA_LANG')==='fr'?'en':'fr'));
+
+    /* ===== Drawer mobile ===== */
+    const drawer=document.getElementById('drawer'),burger=document.getElementById('burger'),backdrop=document.getElementById('backdrop'),drawerClose=document.getElementById('drawerClose');
+    const openDrawer=()=>{drawer.classList.add('open');backdrop.classList.add('show');drawer.setAttribute('aria-hidden','false')}
+    const closeDrawer=()=>{drawer.classList.remove('open');backdrop.classList.remove('show');drawer.setAttribute('aria-hidden','true')}
+    burger.addEventListener('click',openDrawer);drawerClose.addEventListener('click',closeDrawer);backdrop.addEventListener('click',closeDrawer);
+
+    /* ===== Back to top ===== */
+    const toTop=document.getElementById('toTop');
+    const showTop=()=>{window.scrollY>400?toTop.classList.add('show'):toTop.classList.remove('show')}
+    window.addEventListener('scroll',showTop,{passive:true});
+    toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+    /* ===== Parallaxe doux ===== */
+    const orbs=document.querySelectorAll('.orb1,.orb2'), heroImg=document.querySelector('.hero-visual img');
+    function parallax(){const y=window.scrollY||0; orbs.forEach((el,i)=>{const k=[.05,.03][i]; el.style.transform=`translateY(${Math.min(120,y*k)}px)`}); heroImg.style.transform=`translateY(${Math.min(14,y*.02)}px) scale(${1+Math.min(.03,y/6000)})`;}
+    window.addEventListener('scroll',parallax,{passive:true}); parallax();
+
+    /* ===== Simulateur ===== */
+    const amount=document.getElementById('amount'), country=document.getElementById('country'), method=document.getElementById('method');
+    const feeOut=document.getElementById('fee'), rateOut=document.getElementById('rate'), debitOut=document.getElementById('debit'), recvOut=document.getElementById('received');
+    const shareWa=document.getElementById('shareWa');
+    function format(n,cur){return (cur?cur+' ':'') + (Math.round(n*100)/100).toLocaleString()}
+    function calc(){
+      const amt=Number(amount.value||0);
+      const feePct=Number(country.selectedOptions[0].dataset.fee||0)/100;
+      const rate=Number(country.selectedOptions[0].dataset.rate||1);
+      const extra=Number(method.selectedOptions[0].dataset.extra||0);
+      const fee=amt*feePct + extra;
+      const debit=amt+fee;
+      const received= (amt*rate);
+      feeOut.textContent = format(fee,'€');
+      rateOut.textContent = rate.toLocaleString();
+      debitOut.textContent = format(debit,'€');
+      let symbol=''; if(country.value==='bj'||country.value==='ci') symbol='XOF'; else if(country.value==='ng') symbol='NGN'; else if(country.value==='us') symbol='USD'; else symbol='EUR';
+      recvOut.textContent = format(received, symbol);
+      const msg = `Simulation AstraPay : J’envoie ${amt} EUR vers ${country.options[country.selectedIndex].text}. Frais: ${fee.toFixed(2)} EUR. Reçu: ${received.toFixed(2)} ${symbol}.`;
+      shareWa.href = `https://wa.me/22952964028?text=${encodeURIComponent(msg)}`;
+    }
+    document.getElementById('calc').addEventListener('click',calc);
+    [amount,country,method].forEach(el=>el.addEventListener('change',calc));
+    calc();
+
+    /* ===== Popup 10s ===== */
+    document.getElementById('year').textContent=new Date().getFullYear();
+    const popup=document.getElementById('popup'),closePopup=document.getElementById('closePopup');
+    setTimeout(()=>popup.classList.add('show'), 10000);
+    closePopup?.addEventListener('click',()=>popup.classList.remove('show'));
+  </script>
+</body>
+</html>
